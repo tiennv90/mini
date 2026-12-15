@@ -1,0 +1,51 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Build') {
+            when {
+                changeset pattern: 'shipment-service/**', comparator: 'ANT'
+            }
+
+            steps {
+                dir('shipment-service') {
+                    sh './mvnw clean package -DskipTests'
+                }
+            }
+        }
+
+        stage('Test') {
+            when {
+                changeset pattern: 'shipment-service/**', comparator: 'ANT'
+            }
+
+            steps {
+                dir('shipment-service') {
+                    sh './mvnw test'
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            when {
+                changeset pattern: 'shipment-service/**', comparator: 'ANT'
+            }
+
+            steps {
+                dir('shipment-service') {
+                    sh 'docker build -t shipment-service:${BUILD_NUMBER} .'
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'shipment-service pipeline completed'
+        }
+
+        failure {
+            echo 'shipment-service pipeline failed'
+        }
+    }
+}
