@@ -1,0 +1,51 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Build') {
+            when {
+                changeset pattern: 'parcel-service/**', comparator: 'ANT'
+            }
+
+            steps {
+                dir('parcel-service') {
+                    sh './mvnw clean package -DskipTests'
+                }
+            }
+        }
+
+        stage('Test') {
+            when {
+                changeset pattern: 'parcel-service/**', comparator: 'ANT'
+            }
+
+            steps {
+                dir('parcel-service') {
+                    sh './mvnw test'
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            when {
+                changeset pattern: 'parcel-service/**', comparator: 'ANT'
+            }
+
+            steps {
+                dir('parcel-service') {
+                    sh 'docker build -t parcel-service:${BUILD_NUMBER} .'
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'parcel-service pipeline completed'
+        }
+
+        failure {
+            echo 'parcel-service pipeline failed'
+        }
+    }
+}
